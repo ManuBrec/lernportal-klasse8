@@ -19698,7 +19698,7 @@ window.__startDiagrammAuswerten = function(slug){
   const S1 = [
     { k:"s1_titel", label:"Thema / Titel des Diagramms", sol:"Nutzungsdauer der wichtigsten Social-Media-Plattformen (bei Jugendlichen).", keys:["nutzung","plattform"] },
     { k:"s1_typ", label:"Diagrammtyp", sol:"Gestapeltes Balkendiagramm (100 %-Balken – jeder Balken ergibt zusammen 100 %).", keys:["balken"] },
-    { k:"s1_achsen", label:"Achsen & Einheiten", sol:"Links stehen die Plattformen (YouTube, Instagram …), waagerecht der Anteil in Prozent (0–100 %). Die Farben zeigen, wie lange genutzt wird (von „mehr als 3 Stunden am Tag“ bis „keine regelmäßige Nutzung“).", keys:["prozent","%"] },
+    { k:"s1_achsen", label:"Achsen & Einheiten", sol:"Y-Achse (senkrecht, links): die Plattformen (YouTube, Instagram …). X-Achse (waagerecht, unten): der Anteil in Prozent (0–100 %). Die Farben zeigen, wie lange genutzt wird (von „mehr als 3 Stunden am Tag“ bis „keine regelmäßige Nutzung“).", keys:["achse","prozent","%"] },
     { k:"s1_quelle", label:"Quelle", sol:"mpfs (Medienpädagogischer Forschungsverbund Südwest), Studie JIMplus.", keys:["mpfs","jim"] },
     { k:"s1_zeit", label:"Zeitraum / Jahr", sol:"Jahr 2026, Basis: 800 Befragte (n = 800).", keys:["2026"] }
   ];
@@ -19777,6 +19777,8 @@ window.__startDiagrammAuswerten = function(slug){
   .ov .x{position:absolute;top:14px;right:18px;font-size:30px;color:#fff;background:none;border:0;cursor:pointer;line-height:1}
   .switch{font-size:13.5px}
   .switch a{color:var(--accent);cursor:pointer;text-decoration:underline}
+  .rev-wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+  .rev-hint{font-size:13px;color:var(--ink-faint)}
   .note{font-size:13.5px;color:var(--ink-faint);margin-top:14px}
   </style>
   <div id="mount"></div>`;
@@ -19826,13 +19828,26 @@ window.__startDiagrammAuswerten = function(slug){
     return `<div class="sol${st.rev[id]?" show":""}" id="sol-${id}"><h4>${esc(title)}</h4><ul>${lis}</ul></div>`;
   }
   function revealBtn(id, label){
-    return `<button class="btn ghost" data-reveal="${id}" type="button">${esc(label)}</button>`;
+    return `<div class="rev-wrap"><button class="btn ghost" data-reveal="${id}" type="button" disabled>${esc(label)}</button><span class="rev-hint" data-hint="${id}" hidden>Bearbeite zuerst die Aufgabe, dann kannst du \u00fcberpr\u00fcfen.</span></div>`;
   }
 
   /* ---------- Übung ---------- */
   function renderExercise(){
     const leicht = st.mode==="leicht";
     let s1fields, s2fields, s3fields;
+    const REQ = leicht
+      ? { s1:["s1_titel","s1_typ","s1_achsen","s1_quelle","s1_zeit"], s2:["s2_0","s2_1","s2_2"], s3:["s3_0"] }
+      : { s1:["s1_frei"], s2:["s2_frei"], s3:["s3_frei"] };
+    function stepFilled(id){ return (REQ[id]||[]).every(k => String(st.a[k]||"").trim().length>0); }
+    function updateButtons(){
+      ["s1","s2","s3"].forEach(id=>{
+        const btn=mount.querySelector('[data-reveal="'+id+'"]'); if(!btn) return;
+        const hint=mount.querySelector('[data-hint="'+id+'"]');
+        const ok = st.rev[id] || stepFilled(id);
+        btn.disabled = !ok;
+        if(hint) hint.hidden = ok;
+      });
+    }
 
     /* Schritt 1 */
     if (leicht){
@@ -19884,7 +19899,7 @@ window.__startDiagrammAuswerten = function(slug){
         <h3>Schritt 1 – Überblick</h3>
         <p class="sub">Verschaffe dir einen Überblick: Worum geht es, welcher Diagrammtyp, welche Achsen, welche Quelle?</p>
         ${s1fields}
-        ${revealBtn("s1", leicht?"Prüfen & Lösung zu Schritt 1 anzeigen":"Musterlösung zu Schritt 1 anzeigen")}
+        ${revealBtn("s1","Fertig \u2013 Schritt 1 \u00fcberpr\u00fcfen")}
         ${solBox("s1","So könnte dein Überblick aussehen", S1.map(f=>`<b>${esc(f.label)}:</b> ${esc(f.sol)}`))}
       </div>
 
@@ -19892,7 +19907,7 @@ window.__startDiagrammAuswerten = function(slug){
         <h3>Schritt 2 – Auffälligkeiten</h3>
         <p class="sub">Suche besondere Werte: Was ist am größten, was am kleinsten? Wo gibt es große Unterschiede?</p>
         ${s2fields}
-        ${revealBtn("s2","Musterlösung zu Schritt 2 anzeigen")}
+        ${revealBtn("s2","Fertig \u2013 Schritt 2 \u00fcberpr\u00fcfen")}
         ${solBox("s2","Beispiele für Auffälligkeiten", S2_MUSTER)}
       </div>
 
@@ -19900,7 +19915,7 @@ window.__startDiagrammAuswerten = function(slug){
         <h3>Schritt 3 – Aussagekräftige Aussagen</h3>
         <p class="sub">Schreibe Aussagen, die etwas aussagen: mit konkreten Zahlen und am besten mit einem Vergleich.</p>
         ${s3fields}
-        ${revealBtn("s3","Musterlösung zu Schritt 3 anzeigen")}
+        ${revealBtn("s3","Fertig \u2013 Schritt 3 \u00fcberpr\u00fcfen")}
         ${solBox("s3","Beispiele für aussagekräftige Aussagen", S3_MUSTER)}
       </div>
 
@@ -19920,7 +19935,7 @@ window.__startDiagrammAuswerten = function(slug){
       const t=e.target;
       if (t && t.dataset && t.dataset.k){
         if (t.type==="checkbox"){ st.a[t.dataset.k]=t.checked; } else { st.a[t.dataset.k]=t.value; }
-        save();
+        save(); updateButtons();
       }
     });
 
@@ -19940,6 +19955,8 @@ window.__startDiagrammAuswerten = function(slug){
         });
       }
     }));
+
+    updateButtons();
   }
 
   function render(){ if(!st.mode) renderChooser(); else renderExercise(); }
