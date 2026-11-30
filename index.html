@@ -1424,6 +1424,7 @@ const deutschSachtexteTopics = [
   { tag:"lernen", label:"Richtig zitieren – Regel für dein Regelheft", practice:"deutsch-sachtexte-zitieren-regel" },
   { tag:"lernen", label:"Richtig zitieren – Fragen zum Text „Bäume pflanzen“", practice:"deutsch-sachtexte-zitieren-fragen" },
   { tag:"lernen", label:"Zusammenfassen: Schlaf bei Jugendlichen", practice:"deutsch-sachtexte-zusammenfassen-schlaf", added:"26.11.2026" },
+  { tag:"lernen", label:"Diagramme auswerten: die Methode", practice:"deutsch-diagramme-methode", added:"30.11.2026" },
 ];
 
 const deutschGetrenntZusammenTopics = [
@@ -5347,6 +5348,63 @@ const exerciseSets = {
           { id:"s5", label:"ca. 8.500 €" }
         ],
         explain:"Die Zahlen sind ungefähre Durchschnittswerte und schwanken je nach Betrieb, Region und Erfahrung stark. Die Unterschiede entstehen durch die Faktoren von vorhin: Ausbildung und Qualifikation, Verantwortung, Belastung und Branche. Ein Fluglotse braucht eine sehr anspruchsvolle Ausbildung und trägt große Verantwortung – deshalb der hohe Lohn." }
+    ]
+  },
+  "deutsch-diagramme-methode": {
+    title: "Diagramme auswerten: die Methode",
+    subject: "deutsch", chapterSlug: "sachtexte", duration: "ca. 12 Minuten", locked: false,
+    questions: [
+      { section:"Schritt 1 – Was?", kind:"mc",
+        text:"Du sollst ein Diagramm auswerten. Womit beginnst du am besten?",
+        options:["Zuerst kläre ich, worum es geht: Titel, Achsen, Einheiten und Quelle.","Ich schaue sofort, welcher Balken am längsten ist.","Ich überlege mir gleich die Gründe für die Werte."], correct:0,
+        explain:"Schritt 1 heißt „Was?“: Erst klären, worum es überhaupt geht – Titel, Achsen, Einheiten und Quelle. Sonst deutet man ins Blaue." },
+      { section:"Schritt 1 – Was?", kind:"table-match",
+        text:"Worauf achtest du im ersten Schritt? Ordne jedem Punkt die passende Frage zu.",
+        columns:["Das prüfe ich","Dazu frage ich mich"],
+        rows:[
+          { label:"Titel", accept:["a"] },
+          { label:"x- und y-Achse", accept:["b"] },
+          { label:"Einheit", accept:["c"] },
+          { label:"Quelle und Zeitraum", accept:["d"] }
+        ],
+        chips:[
+          { id:"a", label:"Worum geht es überhaupt?" },
+          { id:"b", label:"Was ist unten, was ist seitlich abgetragen?" },
+          { id:"c", label:"Prozent, Euro oder Anzahl?" },
+          { id:"d", label:"Woher stammen die Daten und von wann?" }
+        ],
+        explain:"Im ersten Schritt klärst du den Rahmen: Titel, Achsen, Einheit sowie Quelle und Zeitraum." },
+      { section:"Schritt 2 – Wie?", kind:"mc",
+        text:"Welcher Satz beschreibt nur, was im Diagramm zu sehen ist (Schritt 2), ohne schon zu deuten?",
+        options:["„40 % sagen, dass Social Media ihre Konzentration stört.“","„Social Media stört die Konzentration, weil man ständig abgelenkt wird.“","„Man sollte das Handy öfter weglegen.“"], correct:0,
+        explain:"Beschreiben heißt: nur nennen, was dasteht – mit genauer Zahl. Ein „weil …“ oder ein Ratschlag gehört nicht in Schritt 2." },
+      { section:"Beschreiben oder deuten?", kind:"pick-rows",
+        text:"Gehört die Aussage zum Beschreiben (Schritt 2) oder zum Deuten (Schritt 3)?",
+        rows:[
+          { label:"37 % haben nach der Nutzung ein schlechtes Gewissen.", options:["Beschreiben","Deuten"], answer:0 },
+          { label:"Das liegt wohl daran, dass man sich ständig mit anderen vergleicht.", options:["Beschreiben","Deuten"], answer:1 },
+          { label:"Der höchste Wert liegt bei 40 %.", options:["Beschreiben","Deuten"], answer:0 },
+          { label:"Mädchen fühlen sich vermutlich stärker unter Druck.", options:["Beschreiben","Deuten"], answer:1 }
+        ],
+        explain:"Beschreiben = was dasteht (Zahlen, Trend, Höchst- und Tiefstwert). Deuten = warum es so ist (Gründe, Vermutungen). Wörter wie „wohl“, „vermutlich“ oder „weil“ zeigen eine Deutung an." },
+      { section:"Aussagekräftig oder zu schwach?", kind:"pick-rows",
+        text:"Entscheide: Ist die Aussage aussagekräftig oder zu schwach?",
+        rows:[
+          { label:"„TikTok hat 13.“", options:["aussagekräftig","zu schwach"], answer:1 },
+          { label:"„Mit 40 % ist die Konzentrationsstörung die häufigste Auswirkung.“", options:["aussagekräftig","zu schwach"], answer:0 },
+          { label:"„Viele nutzen Social Media.“", options:["aussagekräftig","zu schwach"], answer:1 },
+          { label:"„Fast die Hälfte der Mädchen (48 %) shoppt online, bei den Jungen nur 30 %.“", options:["aussagekräftig","zu schwach"], answer:0 }
+        ],
+        explain:"Eine aussagekräftige Aussage nennt eine genaue Zahl mit Einheit und ordnet sie ein (am meisten, mehr als, etwa die Hälfte). „13“ ohne Einheit oder „viele“ ohne Zahl ist zu schwach." },
+      { section:"Merke", kind:"gapfill", typeIn:true, noBookHint:true,
+        instruction:"Tippe die drei Schritt-Wörter in die Lücken.",
+        text:"Fasse die Methode zusammen: In welchen drei Schritten wertest du ein Diagramm aus?",
+        template:"Schritt 1 – %%? (Worum geht es?)¶Schritt 2 – %%? (Was ist zu sehen?)¶Schritt 3 – %%? (Warum ist das so?)",
+        answers:["Was","Wie","Warum"],
+        accept:[["was"],["wie"],["warum"]],
+        explain:"Was? – Wie? – Warum? Das ist die Reihenfolge beim Auswerten eines Diagramms.",
+        popupText:"Diagramme auswerten – so gehst du vor",
+        popupBody:"Schreibe diesen Eintrag in dein Regelheft ab.¶Schritt 1 – Was? Titel, Diagrammtyp, Achsen und Einheiten, Quelle und Zeitraum klären.¶Schritt 2 – Wie? Werte ablesen und nüchtern beschreiben: grober Trend, höchster und niedrigster Wert, genaue Zahlen nennen (noch kein „weil“).¶Schritt 3 – Warum? Deuten und bewerten: vergleichen, Ursachen überlegen, kritisch prüfen.¶Merke: Jede gute Aussage nennt eine Zahl mit Einheit und einen Vergleich oder eine Einordnung." }
     ]
   },
   "prozentrechnung-wachstumsfaktoren": {
