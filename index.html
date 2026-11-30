@@ -327,6 +327,11 @@
     padding:11px 22px; font-weight:700; font-size:14.5px; cursor:pointer; display:none;
   }
   .next-btn.show{display:inline-flex;}
+  /* Lesezeit-Balken am Weiter-Button (nur Deutsch, 27.11.2026): Button ist zunächst heller und
+     bekommt einen ablaufenden Balken; erst danach wird er voll farbig und klickbar. */
+  .next-btn.weiter-wait{position:relative; overflow:hidden; opacity:.5;}
+  .next-btn .weiter-bar{position:absolute; left:0; bottom:0; height:4px; width:0; background:rgba(255,255,255,.9); border-radius:0 2px 2px 0;}
+  .weiter-hint{color:#c0392b; font-size:13px; font-weight:700; margin:8px 0 0; text-align:right;}
   .shape-block{display:flex; justify-content:center; margin-bottom:20px;}
   .shape-block svg{max-width:160px; height:auto;}
   .qimage-block{display:flex; justify-content:center; margin-bottom:20px;}
@@ -16579,6 +16584,33 @@ window.__startExercise = function(slug){
     document.getElementById("nextBtn").classList.add("show");
     const skipBtn = document.getElementById("skipBtn");
     if (skipBtn) skipBtn.style.display = "none";
+    if (feedbackClass === "correct") armWeiterReadDelay();
+  }
+
+  /* Lesezeit (27.11.2026, Wunsch Manuel): In Deutsch-Übungen sollen die Schüler den grünen
+     Erklärtext nach einer richtigen Antwort wirklich lesen. Der "Weiter"-Button bleibt ca. 10 s
+     gesperrt und heller, ein Balken läuft ab; wer vorher klickt, bekommt den Hinweis. */
+  function armWeiterReadDelay(){
+    let subj = ""; try { subj = (exerciseSets[slug] || {}).subject || ""; } catch(e){}
+    if (subj !== "deutsch") return;
+    const nb = document.getElementById("nextBtn");
+    if (!nb || nb.dataset.waitArmed) return;
+    nb.dataset.waitArmed = "1";
+    const WAIT = 10000;
+    nb.classList.add("weiter-wait");
+    const bar = document.createElement("span");
+    bar.className = "weiter-bar";
+    nb.appendChild(bar);
+    requestAnimationFrame(()=>{ bar.style.transition = "width " + WAIT + "ms linear"; bar.style.width = "100%"; });
+    let ready = false;
+    setTimeout(()=>{ ready = true; nb.classList.remove("weiter-wait"); if (bar.parentNode) bar.remove(); const h = document.getElementById("weiterHint"); if (h) h.remove(); }, WAIT);
+    nb.addEventListener("click", (e)=>{
+      if (ready) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      let h = document.getElementById("weiterHint");
+      if (!h){ h = document.createElement("div"); h.id = "weiterHint"; h.className = "weiter-hint"; nb.parentNode.insertBefore(h, nb); }
+      h.textContent = "Lies zuerst das grüne Info-Feld.";
+    }, true);
   }
 
   function renderReviewCard(q, qState){
