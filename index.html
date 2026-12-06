@@ -16837,9 +16837,13 @@ window.__startExercise = function(slug){
     if (!h){ h = document.createElement("div"); h.id = "weiterHint"; h.className = "weiter-hint"; nb.parentNode.insertBefore(h, nb); }
     h.textContent = "Lies zuerst das grüne Info-Feld.";
   }
+  /* Fächer, in denen die Lesezeit-Sperre am Weiter-Button aktiv ist. Ursprünglich nur Deutsch
+     (27.11.2026), auf Wunsch Manuels (06.12.2026) auch Natur und Technik - damit z.B. bei den
+     Drogen-Übungen der grüne Erklärtext wirklich gelesen wird. Weitere Fächer hier ergänzen. */
+  const WEITER_READ_DELAY_SUBJECTS = ["deutsch", "naturtechnik"];
   function armWeiterReadDelay(){
     let subj = ""; try { subj = (exerciseSets[slug] || {}).subject || ""; } catch(e){}
-    if (subj !== "deutsch") return;
+    if (!WEITER_READ_DELAY_SUBJECTS.includes(subj)) return;
     const nb = document.getElementById("nextBtn");
     if (!nb || nb.dataset.waitArmed) return;
     nb.dataset.waitArmed = "1";
