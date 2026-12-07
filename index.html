@@ -1682,6 +1682,9 @@ const naturtechnikSuchtTopics = [
   { tag:"lernen", label:"Was macht dich glücklich? – Die Glücksblume", practice:"nt-sucht-gluecksblume" },
   { tag:"lernen", label:"Sucht: Definition und Merkmale (Heftaufschrieb)", practice:"nt-sucht-definition" },
   { tag:"lernen", label:"Ursachen und Entstehung von Sucht (Arbeitsblatt)", practice:"nt-sucht-ursachen-ab" },
+  { tag:"lernen", label:"Suchtentstehung: Ludwigs Geschichte", practice:"nt-sucht-ludwig-geschichte", added:"07.12.2026" },
+  { tag:"lernen", label:"Suchtentstehung: Die Stufen der Sucht (zum Aufklappen)", practice:"nt-sucht-stufen-begriffe", added:"07.12.2026" },
+  { tag:"lernen", label:"Suchtentstehung: Ludwig – Stufen zuordnen", practice:"nt-sucht-ludwig-zuordnen", added:"07.12.2026" },
   { tag:"lernen", label:"Suchtmittel Alkohol: Wirkung auf den Körper", practice:"nt-sucht-alkohol-koerper", added:"23.11.2026" },
   { tag:"lernen", label:"Drogen: Was sind Drogen?", practice:"nt-drogen-grundwissen", added:"04.12.2026" },
   { tag:"lernen", label:"Drogen: Welche Art ist das? (mit Bildern)", practice:"nt-drogen-arten", added:"04.12.2026" },
@@ -5703,6 +5706,100 @@ const exerciseSets = {
           { label:"Tablette zum Schlucken", options:["Heroin","Marihuana","Kokain","Crystal Meth","Ecstasy"], answer:4 }
         ],
         explain:"Löffel + Spritze = Heroin (spritzen), Joint = Marihuana (rauchen), Röhrchen = Kokain (schnupfen), Glaspfeife = Crystal Meth (rauchen), Tablette = Ecstasy (schlucken)." }
+    ]
+  },
+  "nt-sucht-ludwig-geschichte": {
+    title: "Ludwigs Geschichte",
+    subject: "naturtechnik",
+    chapterSlug: "suchterkrankungen",
+    locked: true,
+    noHeftHinweis: true,
+    custom: "note-page",
+    questions: [],
+    noteHtml: `
+      <p style="color:var(--ink-soft);">Lies Ludwigs Geschichte in Ruhe durch. Danach lernst du die Stufen der Suchtentstehung kennen – und ordnest Ludwigs Erlebnisse diesen Stufen zu.</p>
+      <p>Ich fange einfach mal an – ich hoffe, du verstehst mich. Ich war ungefähr <b>13</b>, als ich angefangen habe, zu rauchen und Alkohol zu trinken. Meine Eltern haben mich oft vor den Folgen gewarnt, aber ich wollte sie provozieren. Meinen Freunden kam das ziemlich cool vor. In den Supermärkten und an den Tankstellen war es für uns fast ein Spiel, wer von uns Alkohol und Zigaretten bekommt. Es klappte oft, und wir fühlten uns dabei wie Erwachsene.</p>
+      <p>Am Anfang trank ich nur manchmal am Wochenende bei Freunden oder auf Partys. In der <b>9. Klasse</b> war es dann auch unter der Woche so, dass ich ab und zu ein paar Bier trank.</p>
+      <p>Im <b>ersten Lehrjahr</b> hatte ich am Wochenende oft einen Vollrausch. Im Rausch kam mir alles lustiger und leichter vor, und ich konnte meinen ganzen Stress im Alltag vergessen.</p>
+      <p>Mit <b>16</b> bekam ich einen Roller und konnte überall hinfahren. Das Trinken wurde langsam zur Gewohnheit.</p>
+      <p>Im <b>zweiten Lehrjahr</b> verdiente ich mehr. In dieser Zeit probierte ich auch zum ersten Mal Gras, und zum Bier kam oft noch Schnaps. Gegen Ende des zweiten Lehrjahres wurde es ziemlich extrem: Am Wochenende brauchte ich mindestens eine dreiviertel Flasche Vodka und mehrere Biere, um überhaupt betrunken zu werden. Auch unter der Woche trank ich regelmäßig Bier und rauchte ein paar Joints.</p>
+      <p>Mit <b>17</b> nahm ich auf einer Party zum ersten Mal Ecstasy. Danach wurde mein Verlangen größer, auch andere Substanzen wie LSD und Speed auszuprobieren. Eine Party ohne Drogen war für mich kaum noch vorstellbar.</p>
+      <p>Mit <b>18</b> machte ich den Führerschein und nahm mir vor, weniger zu trinken. Knapp vier Wochen ging das gut, dann wurde alles wieder extremer: Alkohol, Drogen und ein paar leichte Verkehrsunfälle. Zwei Monate nach meinem 19. Geburtstag nahmen sie mir den Führerschein weg. Ohne Führerschein verlor ich meinen Job und war ständig pleite. Weil mich das alles so fertigmachte, konsumierte ich noch mehr, um es zu vergessen. Irgendwann hatte ich heftige „Horrortrips" und wachte einmal mit einer Vergiftung im Krankenhaus auf. Weil ich mir die Drogen und den Alkohol bald nicht mehr leisten konnte, fing ich an zu dealen – erst nur mit Gras, später auch mit härteren Drogen.</p>
+      <p>Jetzt sitze ich erst mal im Gefängnis, vor allem wegen des Dealens, aber auch wegen anderer Sachen. Ob ich es danach schaffe, ohne Drogen zu leben, weiß ich noch nicht.</p>
+    ` },
+  "nt-sucht-stufen-begriffe": {
+    title: "Die Stufen der Sucht",
+    subject: "naturtechnik",
+    chapterSlug: "suchterkrankungen",
+    locked: true,
+    custom: "note-page",
+    questions: [],
+    noteHtml: `
+      <style>
+        .stufe-card{border:1px solid var(--border);border-radius:12px;margin:10px 0;background:var(--surface);overflow:hidden;}
+        .stufe-card>summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:800;font-size:1.05rem;color:var(--accent);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+        .stufe-card>summary::-webkit-details-marker{display:none;}
+        .stufe-card>summary .st-plus{font-size:1.5rem;color:var(--ink-faint);font-weight:700;line-height:1;transition:transform .15s ease;}
+        .stufe-card[open]>summary .st-plus{transform:rotate(45deg);}
+        .stufe-nr{display:inline-block;min-width:22px;color:var(--ink-faint);}
+        .stufe-card .st-body{padding:2px 16px 14px;}
+        .stufe-card .st-body ul{margin:4px 0 0;padding-left:20px;}
+        .stufe-card .st-body li{margin:6px 0;}
+      </style>
+      <p style="color:var(--ink-soft);">Vom ersten Ausprobieren bis zur Abhängigkeit: Sucht entsteht in Stufen. <b>Tippe auf eine Stufe</b> – dann erscheinen ihre Merkmale. Die Übergänge sind fließend, oft lässt sich eine Situation nicht eindeutig einer einzigen Stufe zuordnen.</p>
+      <details class="stufe-card"><summary><span><span class="stufe-nr">1.</span> Kein Konsum</span><span class="st-plus">+</span></summary>
+        <div class="st-body"><ul>
+          <li>Die Person hat noch kein Suchtmittel probiert.</li>
+          <li>Alkohol, Zigaretten oder Drogen spielen (noch) keine Rolle.</li>
+        </ul></div></details>
+      <details class="stufe-card"><summary><span><span class="stufe-nr">2.</span> Probierkonsum</span><span class="st-plus">+</span></summary>
+        <div class="st-body"><ul>
+          <li>Man probiert etwas aus Neugier, oder weil es schmecken soll.</li>
+          <li>Nur ab und zu und in kleinen Mengen.</li>
+          <li>Man könnte problemlos auch verzichten.</li>
+          <li>Oft in geselliger, guter Stimmung.</li>
+        </ul></div></details>
+      <details class="stufe-card"><summary><span><span class="stufe-nr">3.</span> Missbrauch</span><span class="st-plus">+</span></summary>
+        <div class="st-body"><ul>
+          <li>Man konsumiert gezielt, um eine bestimmte Wirkung zu erreichen (z. B. um „abzuschalten" oder Stress zu vergessen).</li>
+          <li>Man konsumiert auch in Situationen, in denen es besser wäre, es zu lassen (z. B. in der Schule oder vor dem Rollerfahren).</li>
+        </ul></div></details>
+      <details class="stufe-card"><summary><span><span class="stufe-nr">4.</span> Gewöhnung</span><span class="st-plus">+</span></summary>
+        <div class="st-body"><ul>
+          <li>Man konsumiert immer häufiger missbräuchlich.</li>
+          <li>Man braucht eine immer größere Menge für die gleiche Wirkung (Toleranz / Gewöhnung).</li>
+          <li>Es fällt immer schwerer, die guten Gefühle auf andere Weise zu bekommen.</li>
+          <li>Noch könnte man umsteuern – aber es wird immer schwerer.</li>
+        </ul></div></details>
+      <details class="stufe-card"><summary><span><span class="stufe-nr">5.</span> Abhängigkeit</span><span class="st-plus">+</span></summary>
+        <div class="st-body"><ul>
+          <li>Starker Drang oder Zwang, zu konsumieren.</li>
+          <li>Man hat die Kontrolle über den Konsum verloren.</li>
+          <li>Ohne das Suchtmittel treten Entzugserscheinungen auf (z. B. Zittern, Unruhe, Schlafstörungen).</li>
+          <li>Trotz negativer Folgen (Ärger mit Familie, Polizei, Job) hört man nicht auf.</li>
+          <li>Interessen, Freunde und Pflichten werden vernachlässigt.</li>
+          <li>Man ist seelisch (psychisch) und körperlich abhängig.</li>
+        </ul></div></details>
+    ` },
+  "nt-sucht-ludwig-zuordnen": {
+    title: "Ludwig: Ordne die Stufen zu",
+    subject: "naturtechnik",
+    chapterSlug: "suchterkrankungen",
+    duration: "ca. 6 Minuten",
+    locked: true,
+    questions: [
+      { kind:"pick-rows", text:"Ordne jede Situation aus Ludwigs Geschichte der passenden Stufe der Suchtentstehung zu. Die Übergänge sind fließend – gib die Stufe an, die am besten passt.",
+        rows:[
+          { label:"Bevor Ludwig 13 ist, trinkt und raucht er nicht.", options:["Kein Konsum","Probierkonsum","Missbrauch","Gewöhnung","Abhängigkeit"], answer:0 },
+          { label:"Mit 13 probiert er aus Neugier zum ersten Mal Zigaretten und Alkohol.", options:["Kein Konsum","Probierkonsum","Missbrauch","Gewöhnung","Abhängigkeit"], answer:1 },
+          { label:"Mit 17 nimmt er auf einer Party zum ersten Mal Ecstasy.", options:["Kein Konsum","Probierkonsum","Missbrauch","Gewöhnung","Abhängigkeit"], answer:1 },
+          { label:"In der 9. Klasse trinkt er auch unter der Woche Bier – eigentlich sollte er das nicht.", options:["Kein Konsum","Probierkonsum","Missbrauch","Gewöhnung","Abhängigkeit"], answer:2 },
+          { label:"Er trinkt bis zum Vollrausch, um seinen Stress im Alltag zu vergessen.", options:["Kein Konsum","Probierkonsum","Missbrauch","Gewöhnung","Abhängigkeit"], answer:2 },
+          { label:"Am Wochenende braucht er inzwischen eine dreiviertel Flasche Vodka und mehrere Biere, um betrunken zu werden.", options:["Kein Konsum","Probierkonsum","Missbrauch","Gewöhnung","Abhängigkeit"], answer:3 },
+          { label:"Eine Party ohne Alkohol oder Drogen ist für ihn nicht mehr vorstellbar.", options:["Kein Konsum","Probierkonsum","Missbrauch","Gewöhnung","Abhängigkeit"], answer:3 },
+          { label:"Er verliert Führerschein und Job und hat ständig Ärger – trotzdem kann er nicht aufhören und konsumiert immer mehr.", options:["Kein Konsum","Probierkonsum","Missbrauch","Gewöhnung","Abhängigkeit"], answer:4 }
+        ],
+        explain:"Kein Konsum: noch kein Suchtmittel. Probierkonsum: erstes Ausprobieren aus Neugier. Missbrauch: gezielt konsumieren, um eine Wirkung zu erreichen, auch in unpassenden Situationen. Gewöhnung: immer häufiger und in größeren Mengen, Konsum gehört fest dazu. Abhängigkeit: Kontrollverlust, trotz schwerer Folgen kein Aufhören. Die Übergänge sind in Wirklichkeit fließend." }
     ]
   },
   "prozentrechnung-wachstumsfaktoren": {
