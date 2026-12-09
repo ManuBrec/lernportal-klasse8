@@ -1879,6 +1879,7 @@ const prozentTopics = [
 const termeTopics = [
   { tag:"lernen", label:"Einstieg: Grundlagen", practice:"terme-grundlagen", added:"25.11.2026" },
   { tag:"lernen", label:"Terme ordnen und zusammenfassen", practice:"terme-ordnen-zusammenfassen", added:"26.11.2026" },
+  { tag:"lernen", label:"Klammern auflösen – Rechentrainer", practice:"terme-klammern-trainer", added:"09.12.2026" },
 ];
 
 /* Bundesländer-Karte für die Übung "Wo liegt Bayern?": echte Grenzverläufe, extrahiert aus
@@ -5097,6 +5098,15 @@ const exerciseSets = {
   /* Mathe, Kapitel "Terme und Gleichungen" (neu 25.11.2026, Wunsch Manuel): "Einstieg: Grundlagen" - Variablen,
      Terme, Terme ordnen und zusammenfassen; Eintippen mit dem Stift (Scribble) in Eingabefeldern. Am Ende Heft-Pop-up
      "Grundlagen Gleichungen" (Regelheft-Eintrag). Aufgabentexte eigene, Beispiel x+x+3+x+x+3 -> 4x+6 wie im Heft-Eintrag. */
+  "terme-klammern-trainer": {
+    title: "Klammern auflösen – Rechentrainer",
+    subject: "mathe",
+    chapterSlug: "terme-gleichungen",
+    duration: "endlos üben",
+    locked: false,
+    custom: "terme-trainer",
+    questions: []
+  },
   "terme-grundlagen": {
     title: "Einstieg: Grundlagen",
     subject: "mathe",
@@ -16352,6 +16362,18 @@ function viewExercise(slug){
   }
 
 
+  if (set.custom === "terme-trainer"){
+    return h`
+      <a class="backlink" href="${chapterHref}">← Zurück zum Kapitel</a>
+      <div class="hero" style="padding-top:0;">
+        <span class="eyebrow">Übung</span>
+        <h1>${esc(set.title)}</h1>
+        <p>Endlos-Trainer${set.duration ? " · " + esc(set.duration) : ""}. Wähle eine Stufe (⚀ leicht, ⚁ mittel, ⚂ Profi) und löse die Klammern auf. Nach dem Prüfen kommt eine neue Aufgabe.</p>
+      </div>
+      <div id="exerciseHost"></div>
+    `;
+  }
+
   if (set.custom === "sheet"){
     return h`
       <a class="backlink" href="${chapterHref}">← Zurück zum Kapitel</a>
@@ -20326,6 +20348,268 @@ window.__startDiagrammAuswerten = function(slug){
   render();
 };
 
+/* ===== Terme-Rechentrainer (custom:"terme-trainer", Mathe "Terme und Gleichungen", 09.12.2026) =====
+   Endlos-Trainer: zufällig erzeugte Aufgaben zum Klammern-Auflösen (+, −, · vor der Klammer),
+   3 Stufen (⚀ leicht / ⚁ mittel / ⚂ Profi). Eingabe wird mit termSameAs() geprüft (Reihenfolge/
+   Leerzeichen/Malpunkt egal), danach neue Aufgabe. Darstellung untereinander (Term oben, Eingabe
+   darunter), Schmierzettel für den Stift. Kein Sheets-Reporting (reines Übungswerkzeug). */
+window.__startTermeTrainer = function(){
+  const host = document.getElementById("exerciseHost"); if(!host || host.shadowRoot) return;
+  const root = host.attachShadow({mode:"open"});
+  root.innerHTML = `<style>:host{display:block;font-family:var(--font-body);color:var(--ink);line-height:1.5;--grid:color-mix(in srgb,var(--border) 75%,transparent);--pen:var(--accent)}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  h3{font-family:var(--font-display);font-weight:700;margin:0}
+  button{font-family:inherit}
+  .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+  .shell{display:flex;flex-direction:column;gap:16px}
+  .stats{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .pill{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--ink-soft)}
+  .pill b{color:var(--accent);font-family:var(--font-mono)}
+  .levels{display:flex;gap:8px;flex-wrap:wrap}
+  .lvl{border:1.5px solid var(--border);background:var(--surface-2);color:var(--ink-soft);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .lvl .die{font-size:18px;line-height:1}
+  .lvl[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px}
+  .prob{display:flex;flex-direction:column;gap:12px}
+  .term{font-family:var(--font-mono);font-size:27px;font-weight:600;letter-spacing:.5px}
+  .eqline{display:flex;align-items:center;gap:10px}
+  .eqline .eq{font-family:var(--font-mono);font-size:26px;font-weight:600;color:var(--ink-faint)}
+  .inp{flex:1;max-width:340px;padding:11px 14px;border-radius:12px;border:1.8px solid var(--border);background:var(--surface-2);color:var(--ink);font-family:var(--font-mono);font-size:22px}
+  .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .inp.ok{border-color:var(--success);background:var(--success-soft);color:var(--success)}
+  .inp.bad{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+  .feedback{border-radius:14px;padding:12px 16px;font-size:15.5px;line-height:1.45}
+  .feedback[hidden]{display:none!important}
+  .feedback.good{background:var(--success-soft);color:var(--success)}
+  .feedback.bad{background:var(--danger-soft);color:var(--danger)}
+  .feedback b{font-family:var(--font-mono)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .btn{border:none;border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+  .btn[hidden]{display:none!important}
+  .scratch{padding:14px}
+  .scratch-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 4px 10px}
+  .scratch-head h3{font-size:16px;margin-right:auto}
+  .tool{border:1.5px solid var(--border);background:var(--surface-2);color:var(--ink-soft);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  .tool[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .paper{position:relative;height:260px;border-radius:12px;border:1px solid var(--border);overflow:hidden;background-color:var(--surface);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;background-position:-1px -1px}
+  .paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  .paper-hint{position:absolute;left:14px;bottom:10px;font-size:13px;color:var(--ink-faint);pointer-events:none}
+  </style>
+  <div class="shell">
+    <div class="stats">
+      <span class="pill">Gelöst <b id="s-solved">0</b></span>
+      <span class="pill">Richtig <b id="s-correct">0</b></span>
+      <span class="pill">Serie <b id="s-streak">0</b></span>
+    </div>
+    <div class="levels">
+      <button class="lvl" id="lvl1" aria-pressed="true"><span class="die">⚀</span>leicht</button>
+      <button class="lvl" id="lvl2" aria-pressed="false"><span class="die">⚁</span>mittel</button>
+      <button class="lvl" id="lvl3" aria-pressed="false"><span class="die">⚂</span>Profi</button>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Löse die Klammer(n) auf und fasse zusammen</div>
+      <div class="prob">
+        <div class="term" id="term"></div>
+        <div class="eqline"><span class="eq">=</span><input class="inp" id="inp" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="dein Ergebnis"></div>
+      </div>
+      <div class="feedback" id="fb" hidden></div>
+      <div class="actions">
+        <button class="btn" id="btn-check">Prüfen</button>
+        <button class="btn" id="btn-next" hidden>Nächste Aufgabe →</button>
+      </div>
+    </div>
+    <div class="card scratch">
+      <div class="scratch-head">
+        <h3>Schmierzettel</h3>
+        <button class="tool" id="t-pen" aria-pressed="true">✏️ Stift</button>
+        <button class="tool" id="t-eraser" aria-pressed="false">🧽 Radierer</button>
+        <button class="tool" id="t-undo">↶ Zurück</button>
+        <button class="tool" id="t-clear">Leeren</button>
+      </div>
+      <div class="paper"><canvas id="pad"></canvas><div class="paper-hint" id="paperHint">Rechne hier mit dem Stift.</div></div>
+    </div>
+  </div>`;
+  const $ = s => root.querySelector(s);
+
+  /* ---------- Zufalls-Helfer ---------- */
+  const ri = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+  const MIN = "−", MUL = " · ";
+  const V1 = ["x","y","a","b","z","r","m","t"];
+  const V2 = [["a","b"],["x","y"],["u","v"],["r","s"],["m","n"]];
+  // Term-Baustein fürs Anzeigen: Koeffizient+Variable (1x -> x)
+  const cv = (co,v) => (v && Math.abs(co)===1) ? (co<0?MIN:"")+v : String(co)+v;
+
+  /* lineare Ausdrücke: {c: Konstante, v:{var:coeff}} */
+  function leDisplay(e){
+    const vs = Object.keys(e.v).filter(k=>e.v[k]!==0).sort();
+    const parts = vs.map(k=>[e.v[k],k]);
+    if(e.c!==0) parts.push([e.c,""]);
+    if(!parts.length) return "0";
+    let s="";
+    parts.forEach(([co,vr],i)=>{
+      const neg=co<0, mag=Math.abs(co);
+      const m=(vr && mag===1)?"":String(mag);
+      const term=m+vr;
+      if(i===0) s += (neg?MIN:"")+term;
+      else s += (neg?" "+MIN+" ":" + ")+term;
+    });
+    return s;
+  }
+  function nonzero(e){ return Object.keys(e.v).every(k=>e.v[k]!==0) && (Object.keys(e.v).length>0); }
+
+  /* ---------- Aufgaben-Generatoren je Stufe ---------- */
+  function gen1(){
+    const v = pick(V1);
+    const t = ri(1,5);
+    if(t<=2){ // + ( … )
+      const k=ri(1,6), m=ri(1,6), c=ri(2,9), minus=Math.random()<0.5;
+      const disp = `${cv(k,v)} + (${cv(m,v)} ${minus?MIN:"+"} ${c})`;
+      return {disp, le:{c:minus?-c:c, v:{[v]:k+m}}};
+    } else if(t===3){ // − ( … )
+      const m=ri(1,5), k=m+ri(1,4), c=ri(2,9);
+      const disp = `${cv(k,v)} ${MIN} (${cv(m,v)} + ${c})`;
+      return {disp, le:{c:-c, v:{[v]:k-m}}};
+    } else if(t===4){ // Zahl − (Zahl + Variable)
+      const d=ri(2,6), c=d+ri(1,8), m=ri(1,6);
+      const disp = `${c} ${MIN} (${d} + ${cv(m,v)})`;
+      return {disp, le:{c:c-d, v:{[v]:-m}}};
+    } else { // Faktor · ( … )
+      const f=ri(2,6), a=ri(1,5), c=ri(2,9), minus=Math.random()<0.5;
+      const disp = `${f}${MUL}(${cv(a,v)} ${minus?MIN:"+"} ${c})`;
+      return {disp, le:{c:minus?-f*c:f*c, v:{[v]:f*a}}};
+    }
+  }
+  function gen2(){
+    const v = pick(V1);
+    const t = ri(1,4);
+    if(t===1){ // f·(a v + c) + g v
+      const f=ri(2,5), a=ri(1,3), c=ri(2,9), g=ri(1,6);
+      const disp = `${f}${MUL}(${cv(a,v)} + ${c}) + ${cv(g,v)}`;
+      return {disp, le:{c:f*c, v:{[v]:f*a+g}}};
+    } else if(t===2){ // f·(a v − c) − d
+      const f=ri(2,5), a=ri(1,3), c=ri(2,6), d=ri(1,9);
+      const disp = `${f}${MUL}(${cv(a,v)} ${MIN} ${c}) ${MIN} ${d}`;
+      return {disp, le:{c:-f*c-d, v:{[v]:f*a}}};
+    } else if(t===3){ // f·(v + c) + g·(v + d)
+      const f=ri(2,5), c=ri(2,8), g=ri(2,5), d=ri(2,8);
+      const disp = `${f}${MUL}(${v} + ${c}) + ${g}${MUL}(${v} + ${d})`;
+      return {disp, le:{c:f*c+g*d, v:{[v]:f+g}}};
+    } else { // f·(a u − b w)  (zwei Variablen)
+      const [u,w]=pick(V2); const f=ri(2,5), a=ri(1,4), b=ri(1,4);
+      const disp = `${f}${MUL}(${cv(a,u)} ${MIN} ${cv(b,w)})`;
+      return {disp, le:{c:0, v:{[u]:f*a,[w]:-f*b}}};
+    }
+  }
+  function gen3(){
+    const [p,q]=pick(V2);
+    const t = ri(1,4);
+    if(t===1){ // −f·(a p + b q)
+      const f=ri(2,6), a=ri(1,4), b=ri(1,5);
+      const disp = `${MIN}${f}${MUL}(${cv(a,p)} + ${cv(b,q)})`;
+      return {disp, le:{c:0, v:{[p]:-f*a,[q]:-f*b}}};
+    } else if(t===2){ // −f·(a p − b q)
+      const f=ri(2,6), a=ri(1,4), b=ri(1,5);
+      const disp = `${MIN}${f}${MUL}(${cv(a,p)} ${MIN} ${cv(b,q)})`;
+      return {disp, le:{c:0, v:{[p]:-f*a,[q]:f*b}}};
+    } else if(t===3){ // f·(a p − b q) − g·(c p − d q)
+      const f=ri(2,5), a=ri(2,5), b=ri(1,4), g=ri(1,4), c=ri(1,3), d=ri(1,4);
+      const disp = `${f}${MUL}(${cv(a,p)} ${MIN} ${cv(b,q)}) ${MIN} ${g}${MUL}(${cv(c,p)} ${MIN} ${cv(d,q)})`;
+      return {disp, le:{c:0, v:{[p]:f*a-g*c,[q]:-f*b+g*d}}};
+    } else { // f·(a p + b q + c)
+      const f=ri(2,5), a=ri(1,4), b=ri(1,4), c=ri(2,8);
+      const disp = `${f}${MUL}(${cv(a,p)} + ${cv(b,q)} + ${c})`;
+      return {disp, le:{c:f*c, v:{[p]:f*a,[q]:f*b}}};
+    }
+  }
+  const GENS = {1:gen1, 2:gen2, 3:gen3};
+  function makeProblem(lv){
+    for(let i=0;i<40;i++){
+      const pr = GENS[lv]();
+      if(nonzero(pr.le)) return pr;
+    }
+    return GENS[lv]();
+  }
+
+  /* ---------- Zustand & Ablauf ---------- */
+  let level=1, solved=0, correct=0, streak=0, attempts=0, prob=null, done=false;
+  function setStat(){ $("#s-solved").textContent=solved; $("#s-correct").textContent=correct; $("#s-streak").textContent=streak; }
+  function newProblem(){
+    prob = makeProblem(level); attempts=0; done=false;
+    $("#term").textContent = prob.disp;
+    const inp=$("#inp"); inp.value=""; inp.className="inp"; inp.disabled=false;
+    $("#fb").hidden=true;
+    $("#btn-check").hidden=false; $("#btn-next").hidden=true;
+    inp.focus();
+  }
+  function fb(cls, html){ const f=$("#fb"); f.hidden=false; f.className="feedback "+cls; f.innerHTML=html; }
+  function finish(ok){
+    done=true; solved++; if(ok){correct++; streak++;} else {streak=0;} setStat();
+    $("#inp").disabled=true; $("#btn-check").hidden=true; $("#btn-next").hidden=false; $("#btn-next").focus();
+  }
+  function check(){
+    if(done) return;
+    const inp=$("#inp"); const val=inp.value.trim();
+    if(!val){ inp.focus(); return; }
+    const ok = termSameAs(leDisplay(prob.le))(val);
+    if(ok){
+      inp.className="inp ok";
+      fb("good", (attempts===0?"Richtig! 👍":"Richtig! 👍")+" <b>"+leDisplay(prob.le)+"</b>");
+      finish(true);
+    } else {
+      attempts++;
+      if(attempts<2){
+        inp.className="inp bad";
+        fb("bad","Noch nicht ganz – schau die Vorzeichen an und versuch es nochmal.");
+        inp.focus(); inp.select();
+      } else {
+        inp.className="inp bad";
+        fb("bad","Die richtige Lösung ist: <b>"+leDisplay(prob.le)+"</b>");
+        finish(false);
+      }
+    }
+  }
+  function setLevel(lv){
+    level=lv;
+    [1,2,3].forEach(n=>$("#lvl"+n).setAttribute("aria-pressed", n===lv?"true":"false"));
+    newProblem();
+  }
+  $("#btn-check").addEventListener("click", check);
+  $("#btn-next").addEventListener("click", newProblem);
+  $("#inp").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); if(done) newProblem(); else check(); } });
+  $("#lvl1").addEventListener("click", ()=>setLevel(1));
+  $("#lvl2").addEventListener("click", ()=>setLevel(2));
+  $("#lvl3").addEventListener("click", ()=>setLevel(3));
+
+  /* ---------- Schmierzettel (Stift) ---------- */
+  const pad=$("#pad"), pctx=pad.getContext("2d");
+  let strokes=[], cur=null, tool="pen", penSeen=false;
+  const penColor = ()=> getComputedStyle(host).getPropertyValue("--accent").trim() || "#1C2F8A";
+  function presize(){ const r=pad.getBoundingClientRect(), d=window.devicePixelRatio||1; pad.width=Math.round(r.width*d); pad.height=Math.round(r.height*d); pctx.setTransform(d,0,0,d,0,0); redraw(); }
+  function drawStroke(s){
+    if(s.pts.length<1) return;
+    pctx.save(); pctx.globalCompositeOperation = s.tool==="eraser"?"destination-out":"source-over";
+    pctx.strokeStyle=penColor(); pctx.fillStyle=penColor(); pctx.lineCap="round"; pctx.lineJoin="round";
+    for(let i=1;i<s.pts.length;i++){ const [x0,y0]=s.pts[i-1], [x1,y1,pr]=s.pts[i]; pctx.lineWidth=s.tool==="eraser"?22:1.6+2.2*(pr||.5); pctx.beginPath(); pctx.moveTo(x0,y0); pctx.lineTo(x1,y1); pctx.stroke(); }
+    if(s.pts.length===1 && s.tool!=="eraser"){ const [x,y]=s.pts[0]; pctx.beginPath(); pctx.arc(x,y,1.8,0,Math.PI*2); pctx.fill(); }
+    pctx.restore();
+  }
+  function redraw(){ const r=pad.getBoundingClientRect(); pctx.clearRect(0,0,r.width,r.height); strokes.forEach(drawStroke); $("#paperHint").hidden=strokes.length>0; }
+  function ppos(e){ const r=pad.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top, e.pressure||.5]; }
+  pad.addEventListener("pointerdown", e=>{ if(e.pointerType==="pen") penSeen=true; if(penSeen && e.pointerType==="touch") return; e.preventDefault(); pad.setPointerCapture(e.pointerId); cur={tool, pts:[ppos(e)], id:e.pointerId}; strokes.push(cur); $("#paperHint").hidden=true; drawStroke(cur); });
+  pad.addEventListener("pointermove", e=>{ if(!cur||e.pointerId!==cur.id) return; const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; evs.forEach(ev=>{ cur.pts.push(ppos(ev)); drawStroke({tool:cur.tool, pts:cur.pts.slice(-2)}); }); });
+  ["pointerup","pointercancel","pointerleave"].forEach(n=>pad.addEventListener(n, e=>{ if(cur&&e.pointerId===cur.id) cur=null; }));
+  function setTool(t){ tool=t; $("#t-pen").setAttribute("aria-pressed", t==="pen"); $("#t-eraser").setAttribute("aria-pressed", t==="eraser"); }
+  $("#t-pen").addEventListener("click", ()=>setTool("pen"));
+  $("#t-eraser").addEventListener("click", ()=>setTool("eraser"));
+  $("#t-undo").addEventListener("click", ()=>{ strokes.pop(); redraw(); });
+  $("#t-clear").addEventListener("click", ()=>{ strokes=[]; cur=null; redraw(); });
+  new ResizeObserver(presize).observe(pad);
+
+  setStat(); newProblem();
+};
+
 window.__startRechenwegTrainer = function(){
 const host = document.getElementById("exerciseHost"); if(!host || host.shadowRoot) return;
 const root = host.attachShadow({mode:"open"});
@@ -22731,6 +23015,8 @@ function route(){
       window.__startWortartenEinstiegstest(parts[1]);
     } else if (exerciseSets[parts[1]].custom === "getrennt-zusammen-einstiegstest"){
       window.__startGetrenntZusammenEinstiegstest(parts[1]);
+    } else if (exerciseSets[parts[1]].custom === "terme-trainer"){
+      window.__startTermeTrainer();
     } else if (exerciseSets[parts[1]].custom === "rechenweg-trainer"){
       window.__startRechenwegTrainer();
     } else if (exerciseSets[parts[1]].custom === "gluecksblume"){
